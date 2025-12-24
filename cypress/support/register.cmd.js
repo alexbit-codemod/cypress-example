@@ -1,54 +1,64 @@
+// ============================================
+// CUSTOM CYPRESS COMMANDS DETECTED
+// ============================================
+//
+// The following custom commands were found and need manual migration.
+// In Playwright, custom commands are typically implemented as:
+//   1. Test fixtures (recommended for reusable functionality)
+//   2. Page Object Models (for page-specific helpers)
+//   3. Utility functions (for simple helpers)
+//
+// See: https://playwright.dev/docs/test-fixtures
+//
+// ============================================
+
+// Command: register
+//   - Body preview: {     const apiUrl = Cypress.env('apiUrl')     const username = `cy${Math.random().toString().slice(...
+//
+// ============================================
+// PLAYWRIGHT FIXTURE TEMPLATE
+// ============================================
+
+/*
+// Create a file: tests/fixtures.ts
+
+import { test as base } from '@playwright/test';
+
+type CustomFixtures = {
+  register: (/* params */) => Promise<void>;
+};
+
+export const test = base.extend<CustomFixtures>({
+  register: async ({ page }, use) => {
+    await use(async (/* params */) => {
+      // TODO: Migrate the 'register' command logic here
+      // Original: Cypress.Commands.add('register', ...)
+    });
+  },
+});
+
+export { expect } from '@playwright/test';
+*/
+
+// ============================================
+// ORIGINAL CYPRESS COMMANDS FILE:
+// ============================================
+
+import { test, expect } from '@playwright/test';
+
 Cypress.Commands.add('register', () => {
     const apiUrl = Cypress.env('apiUrl')
     const username = `cy${Math.random().toString().slice(2, 11)}`
     const email = `${username}@mailinator.com`
     const password = Cypress.env('password')
 
-    cy.request({
-        // here we can't use just '/users' url because baseUrl is different than API url
-        // if they are the same,
-        // then we can just use: '/users' without prefix, like in visit() command
-        url: `${apiUrl}/users`,
-        method: 'POST',
-        body: {
-            user: {
-                username: username,
-                email: email,
-                password: password
-            }
-        }
-    })
-        .then((response) => {
-            expect(response.status).to.eq(201)
-            // user is also logged in after registering
-            // so we can just save token
-            // user is also logged in after registering
-            // so we can just save token
-            const bio = response.body.user.bio
-            const image = response.body.user.image
-            const token = response.body.user.token
-            const tokenData = {
-                headers: {
-                    Authorization: `Token ${token}`
-                },
-                isAuth: true,
-                loggedUser: {
-                    email: email,
-                    username: username,
-                    bio: bio,
-                    image: image,
-                    token: token
-                }
-            }
-            window.localStorage.setItem('loggedUser', JSON.stringify(tokenData))
-
-            cy.log('**user created**')
-            cy.log(`**email: ${email}**`)
-            cy.log(`**password: ${password}**`)
-        })
-        .then(() => ({
+    // TODO: Migrate .then((callback) => {...}) - Promise callback needs manual conversion.
+//       Steps for AI/manual migration:
+//       1. Playwright requires explicit await for all async operations
+//       2. Convert the callback logic to use await and Playwright's async patterns
+//       3. Use page.evaluate() if you need to access browser context
+//       Callback preview: () => ({
             // we need email and username in tests
             email: email,
-            username: username
-        }))
+            us...
 })
