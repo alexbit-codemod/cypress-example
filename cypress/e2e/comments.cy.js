@@ -1,27 +1,35 @@
+import { test, expect } from '@playwright/test';
+
 import article from '../selectors/article.css'
 
-describe('Comments', () => {
-    beforeEach(() => {
-        cy.register().then((response) => {
+test.describe('Comments', () => {
+    test.beforeEach(async ({ page }) => {
+        // TODO: Migrate .then((callback) => {...}) - Promise callback needs manual conversion.
+//       Steps for AI/manual migration:
+//       1. Playwright requires explicit await for all async operations
+//       2. Convert the callback logic to use await and Playwright's async patterns
+//       3. Use page.evaluate() if you need to access browser context
+//       Callback preview: (response) => {
             cy.wrap(response.username).as('username')
-        })
-        cy.createArticle().then(({ slug }) => {
+        }
+        // TODO: Migrate .then((callback) => {...}) - Promise callback needs manual conversion.
+//       Steps for AI/manual migration:
+//       1. Playwright requires explicit await for all async operations
+//       2. Convert the callback logic to use await and Playwright's async patterns
+//       3. Use page.evaluate() if you need to access browser context
+//       Callback preview: ({ slug }) => {
             // listen to comments request
-            cy.intercept('/api/articles/*/comments').as('commentsRequest')
-            cy.visit(`/article/${slug}`)
-            // wait for comments to be loaded before starting with tests
-            cy.wait('@commentsRequest')
-        })
+            cy.intercept('/api/articles/*/...
     })
 
-    it('can add a comment to article', function () {
-        cy.get(article.comments).should('have.length', 0)
-        cy.get(article.commentField).type('Cypress comment')
-        cy.get(article.postCommentButton).should('contain', 'Post Comment').click()
-        cy.get(article.comments).should('be.visible')
-            .and('have.length', 1)
-        cy.get(article.commentField).should('have.value', '')
-        cy.get(article.commentUsername).should('be.visible')
-            .and('have.text', this.username)
+    test('can add a comment to article', function async ({ page }) {
+        await expect(page.locator(article.comments)).toHaveCount(0)
+        await page.locator(article.commentField).fill('Cypress comment')
+        await expect(page.locator(article.postCommentButton)).toContainText('Post Comment')
+        await expect(page.locator(article.comments)).toBeVisible();
+    await expect(page.locator(article.comments)).toHaveCount(1)
+        await expect(page.locator(article.commentField)).toHaveValue('')
+        await expect(page.locator(article.commentUsername)).toBeVisible();
+    await expect(page.locator(article.commentUsername)).toHaveText(this.username)
     })
 })
