@@ -1,93 +1,111 @@
+import { test, expect } from '@playwright/test';
+
 import editor from '../selectors/editor.css'
 import article from '../selectors/article.css'
 
-describe('Article', () => {
+test.describe('Article', () => {
     const seeMoreLink = 'https://github.com/helenanull/cypress-example'
 
-    beforeEach(() => {
-        cy.register().then((response) => {
+    test.beforeEach(async ({ page }) => {
+        // TODO: Migrate .then((callback) => {...}) - Promise callback needs manual conversion.
+//       Steps for AI/manual migration:
+//       1. Playwright requires explicit await for all async operations
+//       2. Convert the callback logic to use await and Playwright's async patterns
+//       3. Use page.evaluate() if you need to access browser context
+//       Callback preview: (response) => {
             cy.wrap(response.username).as('username')
-        })
+        }
     })
 
-    it('can create a new article', () => {
+    test('can create a new article', async ({ page }) => {
         const uniqueTitle = `Title cy${Math.random().toString().slice(2, 8)}`
 
-        cy.visit('/editor/')
-        cy.get(editor.titleField).type(uniqueTitle)
-        cy.get(editor.aboutField).type('Cypress')
-        cy.get(editor.bodyField).type(`Simple automation project ${seeMoreLink}`)
-        cy.get(editor.publishButton).click()
-        cy.get(article.title).should('be.visible')
-            .and('have.text', uniqueTitle)
+        await page.goto('/editor/')
+        await page.locator(editor.titleField).fill(uniqueTitle)
+        await page.locator(editor.aboutField).fill('Cypress')
+        await page.locator(editor.bodyField).fill(`Simple automation project ${seeMoreLink}`)
+        await page.locator(editor.publishButton).click()
+        await expect(page.locator(article.title)).toBeVisible();
+    await expect(page.locator(article.title)).toHaveText(uniqueTitle)
         // check there are no tags added
-        cy.get(article.tags).should('not.exist')
+        await expect(page.locator(article.tags)).not.toBeAttached()
     })
 
-    it('can add tags to article', () => {
+    test('can add tags to article', async ({ page }) => {
         const uniqueTitle = `Title cy${Math.random().toString().slice(2, 8)}`
 
-        cy.visit('/editor/')
-        cy.get(editor.titleField).type(uniqueTitle)
-        cy.get(editor.aboutField).type('Cypress')
-        cy.get(editor.bodyField).type(`Simple automation project ${seeMoreLink}`)
-        cy.get(editor.tagsField).type('cypress, automation, training')
-        cy.get(editor.publishButton).click()
-        cy.get(article.title).should('be.visible')
-            .and('have.text', uniqueTitle)
-        cy.get(article.tags).should('be.visible')
-            .and('have.length', 3)
-            .and('contain', 'cypress')
-            .and('contain', 'automation')
-            .and('contain', 'training')
+        await page.goto('/editor/')
+        await page.locator(editor.titleField).fill(uniqueTitle)
+        await page.locator(editor.aboutField).fill('Cypress')
+        await page.locator(editor.bodyField).fill(`Simple automation project ${seeMoreLink}`)
+        await page.locator(editor.tagsField).fill('cypress, automation, training')
+        await page.locator(editor.publishButton).click()
+        await expect(page.locator(article.title)).toBeVisible();
+    await expect(page.locator(article.title)).toHaveText(uniqueTitle)
+        await expect(page.locator(article.tags)).toBeVisible();
+    await expect(page.locator(article.tags)).toHaveCount(3);
+    await expect(page.locator(article.tags)).toContainText('cypress');
+    await expect(page.locator(article.tags)).toContainText('automation');
+    await expect(page.locator(article.tags)).toContainText('training')
     })
 
     it.only('logged out user can see article page', function () {
-        cy.createArticle().then(({ slug }) => {
+        // TODO: Migrate .then((callback) => {...}) - Promise callback needs manual conversion.
+//       Steps for AI/manual migration:
+//       1. Playwright requires explicit await for all async operations
+//       2. Convert the callback logic to use await and Playwright's async patterns
+//       3. Use page.evaluate() if you need to access browser context
+//       Callback preview: ({ slug }) => {
             // log out to visit article as logged out user
-            cy.clearCookies()
-            cy.clearLocalStorage()
-            cy.visit(`/article/${slug}`)
-        })
-        cy.get(article.title).should('be.visible')
-        cy.get(article.banner).should('be.visible')
-        cy.get(article.author).should('be.visible')
-            .and('have.text', this.username)
-        cy.get(article.followButton).should('be.visible')
-            .and('contain', 'Followers')
-        cy.get(article.favoriteButton).should('be.visible')
-        cy.get(article.body).should('be.visible')
-        cy.get(article.commentTextForLoggedOutUsers).should('be.visible')
-            .and('contain', 'add comments on this article.')
-        cy.get(article.actions).should('be.visible')
+            cy.clearCooki...
+        await expect(page.locator(article.title)).toBeVisible()
+        await expect(page.locator(article.banner)).toBeVisible()
+        await expect(page.locator(article.author)).toBeVisible();
+    await expect(page.locator(article.author)).toHaveText(this.username)
+        await expect(page.locator(article.followButton)).toBeVisible();
+    await expect(page.locator(article.followButton)).toContainText('Followers')
+        await expect(page.locator(article.favoriteButton)).toBeVisible()
+        await expect(page.locator(article.body)).toBeVisible()
+        await expect(page.locator(article.commentTextForLoggedOutUsers)).toBeVisible();
+    await expect(page.locator(article.commentTextForLoggedOutUsers)).toContainText('add comments on this article.')
+        await expect(page.locator(article.actions)).toBeVisible()
     })
 
-    it('can edit an article', () => {
+    test('can edit an article', async ({ page }) => {
         // we already know if creating an article works or not from the first test
         // we can now use a shortcut (cy.createArticle() command) to test other scenarios
-        cy.createArticle().then(({ slug }) => {
+        // TODO: Migrate .then((callback) => {...}) - Promise callback needs manual conversion.
+//       Steps for AI/manual migration:
+//       1. Playwright requires explicit await for all async operations
+//       2. Convert the callback logic to use await and Playwright's async patterns
+//       3. Use page.evaluate() if you need to access browser context
+//       Callback preview: ({ slug }) => {
             cy.visit(`/editor/${slug}`)
-        })
-        cy.get(editor.titleField).should('be.visible')
-        cy.get(editor.aboutField).should('be.visible')
-            .and('have.value', seeMoreLink)
-        cy.get(editor.bodyField).clear()
-            .type(`Test can edit an article. ${seeMoreLink}`)
-        cy.get(editor.publishButton).click()
+        }
+        await expect(page.locator(editor.titleField)).toBeVisible()
+        await expect(page.locator(editor.aboutField)).toBeVisible();
+    await expect(page.locator(editor.aboutField)).toHaveValue(seeMoreLink)
+        await page.locator(editor.bodyField).fill(`Test can edit an article. ${seeMoreLink}`)
+        await page.locator(editor.publishButton).click()
         cy.url().should('contain', '/article/my-post-title-')
-        cy.get(article.title).should('be.visible')
-        cy.get(article.body).should('be.visible')
-            .and('have.text', `Test can edit an article. ${seeMoreLink}`)
+        await expect(page.locator(article.title)).toBeVisible()
+        await expect(page.locator(article.body)).toBeVisible();
+    await expect(page.locator(article.body)).toHaveText(`Test can edit an article. ${seeMoreLink}`)
     })
 
-    it('can delete an article', () => {
-        cy.intercept('DELETE', '/api/articles/**').as('deleteRequest')
-        cy.createArticle().then(({ slug }) => {
+    test('can delete an article', async ({ page }) => {
+        // TODO: Migrate cy.intercept - use page.route() in Playwright
+        // TODO: Migrate .then((callback) => {...}) - Promise callback needs manual conversion.
+//       Steps for AI/manual migration:
+//       1. Playwright requires explicit await for all async operations
+//       2. Convert the callback logic to use await and Playwright's async patterns
+//       3. Use page.evaluate() if you need to access browser context
+//       Callback preview: ({ slug }) => {
             cy.visit(`/article/${slug}`)
-        })
-        cy.get(article.title).should('be.visible')
-        cy.get(article.deleteButton).click()
-        cy.wait('@deleteRequest')
-        cy.url().should('eq', `${Cypress.config('baseUrl')}/`)
+        }
+        await expect(page.locator(article.title)).toBeVisible()
+        await page.locator(article.deleteButton).click()
+        // TODO: Migrate cy.wait('@deleteRequest') - use page.waitForResponse() or similar
+        await expect(page).toHaveURL(`${Cypress.config('baseUrl')}/`)
     })
 })
