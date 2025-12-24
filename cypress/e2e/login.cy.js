@@ -1,43 +1,50 @@
+import { test, expect } from '@playwright/test';
+
 import login from '../selectors/login.css'
 import header from '../selectors/header.css'
 
-describe('Login', () => {
+test.describe('Login', () => {
     // context is the same as describe
-    context('unsuccessful', () => {
-        it('can see error message when username/password incorrect', () => {
+    test.describe('unsuccessful', () => {
+        test('can see error message when username/password incorrect', async ({ page }) => {
             // visit ('/login') -> will visit baseUrl + /login
             // baseUrl is set in config - cypress.json file
-            cy.visit('/login')
+            await page.goto('/login')
 
-            cy.get(login.emailField).type('random@test.com')
-            cy.get(login.passwordField).type('random_pass')
-            cy.get(login.signInButton).should('have.text', 'Login').click()
-            cy.get(login.errorMessages).should('be.visible')
-                .and('contain', 'Email not found sign in first')
+            await page.locator(login.emailField).fill('random@test.com')
+            await page.locator(login.passwordField).fill('random_pass')
+            await expect(page.locator(login.signInButton)).toHaveText('Login')
+            await expect(page.locator(login.errorMessages)).toBeVisible();
+    await expect(page.locator(login.errorMessages)).toContainText('Email not found sign in first')
         })
     })
 
-    context('successful', () => {
-        beforeEach(() => {
+    test.describe('successful', () => {
+        test.beforeEach(async ({ page }) => {
             // we need a new user
-            cy.register().then((response) => {
+            // TODO: Migrate .then((callback) => {...}) - Promise callback needs manual conversion.
+//       Steps for AI/manual migration:
+//       1. Playwright requires explicit await for all async operations
+//       2. Convert the callback logic to use await and Playwright's async patterns
+//       3. Use page.evaluate() if you need to access browser context
+//       Callback preview: (response) => {
                 cy.wrap(response.email).as('email')
-            })
+            }
             // log out - clear cookies and localstorage
-            cy.clearCookies()
-            cy.clearLocalStorage()
-            cy.visit('/login')
+            await page.context().clearCookies()
+            await page.evaluate(() => localStorage.clear())
+            await page.goto('/login')
         })
 
-        it('can log in', function () {
+        test('can log in', function async ({ page }) {
             const password = Cypress.env('password')
 
-            cy.get(login.emailField).type(this.email)
-            cy.get(login.passwordField).type(password)
-            cy.get(login.signInButton).click()
-            cy.get(header.navbarLinks).should('be.visible')
-                .and('have.length', 4)
-                .and('contain', 'cy')
+            await page.locator(login.emailField).fill(this.email)
+            await page.locator(login.passwordField).fill(password)
+            await page.locator(login.signInButton).click()
+            await expect(page.locator(header.navbarLinks)).toBeVisible();
+    await expect(page.locator(header.navbarLinks)).toHaveCount(4);
+    await expect(page.locator(header.navbarLinks)).toContainText('cy')
         })
     })
 })
